@@ -1,0 +1,23 @@
+# Backend API
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic-settings>=2.6.0
+python-dotenv>=1.0.1
+requests>=2.32.0
+
+# Vector database & embeddings
+qdrant-client>=1.12.0
+sentence-transformers>=3.3.0
+
+# Keyword search (Stage 5)
+rank-bm25>=0.2.2
+
+# Frontend UI
+streamlit>=1.40.0
+
+# PDF parsing for RAG (Stage 8)
+pypdf>=5.1.0
+
+# Testing (Stage 9)
+pytest>=8.3.0
+httpx>=0.27.0
