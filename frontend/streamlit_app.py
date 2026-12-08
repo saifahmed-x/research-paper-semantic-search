@@ -9,6 +9,18 @@ from dotenv import load_dotenv
 load_dotenv()
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
 
+MODE_LABELS = {
+    "hybrid": "Hybrid (BM25 + Vector RRF)",
+    "vector": "Vector (Semantic)",
+    "bm25": "BM25 (Keyword)",
+}
+
+SCORE_LABELS = {
+    "hybrid": ("RRF Score", 4),
+    "vector": ("Cosine Similarity", 3),
+    "bm25": ("BM25 Score", 2),
+}
+
 st.set_page_config(
     page_title="Research Paper Semantic Search",
     page_icon="📚",
@@ -29,13 +41,15 @@ def fetch_health() -> tuple[dict | None, str | None]:
 def run_search(
     query: str,
     top_k: int,
+    mode: str,
     category: str | None,
     year_from: int | None,
 ) -> dict:
-    """Send a semantic search request to FastAPI POST /search."""
+    """Send a search request to FastAPI POST /search."""
     payload = {
         "query": query,
         "top_k": top_k,
+        "mode": mode,
         "category": category or None,
         "year_from": year_from,
     }
@@ -54,7 +68,7 @@ def format_authors(authors: list[str], max_authors: int = 5) -> str:
 
 
 st.title("Research Paper Semantic Search")
-st.caption("Semantic search over arXiv cs.CL papers powered by FastAPI, Sentence Transformers, and Qdrant.")
+st.caption("Keyword (BM25), semantic (vector), and hybrid (RRF) search over arXiv cs.CL papers.")
 
 with st.sidebar:
     st.header("Backend Status")
@@ -71,7 +85,12 @@ with st.sidebar:
             st.caption(f"Details: {health_err}")
 
     st.divider()
-    st.header("Search Filters")
+    st.header("Search Settings")
+    mode = st.radio(
+        "Search mode",
+        options=["hybrid", "vector", "bm25"],
+        format_func=lambda m: MODE_LABELS[m],
+    )
     top_k = st.slider("Number of results (top-k)", min_value=1, max_value=20, value=5)
     category_input = st.text_input(
         "Category filter (optional)",
@@ -101,6 +120,7 @@ if submitted:
                 data = run_search(
                     query=query.strip(),
                     top_k=top_k,
+                    mode=mode,
                     category=category_input.strip() or None,
                     year_from=int(year_from) if year_from is not None else None,
                 )
@@ -110,7 +130,11 @@ if submitted:
             except requests.RequestException as exc:
                 st.error(f"Could not reach FastAPI at {API_BASE_URL}: {exc}")
             else:
+                active_mode = data.get("mode", mode)
+                score_label, decimals = SCORE_LABELS.get(active_mode, ("Score", 4))
+
                 st.info(
+                    f"Mode: **{MODE_LABELS.get(active_mode, active_mode)}** | "
                     f"Found **{data['total_results']}** results in **{data['latency_ms']} ms**."
                 )
                 if not data["results"]:
@@ -121,7 +145,7 @@ if submitted:
                         with col_title:
                             st.markdown(f"### {rank}. [{paper['title']}]({paper['url']})")
                         with col_score:
-                            st.metric("Similarity", f"{paper['score']:.3f}")
+                            st.metric(score_label, f"{paper['score']:.{decimals}f}")
 
                         cats = ", ".join(paper["categories"])
                         st.caption(

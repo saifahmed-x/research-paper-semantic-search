@@ -1,6 +1,10 @@
 """Pydantic schemas for FastAPI request validation and response serialization."""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field, field_validator
+
+SearchMode = Literal["bm25", "vector", "hybrid"]
 
 
 class HealthResponse(BaseModel):
@@ -17,6 +21,7 @@ class SearchRequest(BaseModel):
 
     query: str = Field(..., min_length=1, max_length=500)
     top_k: int = Field(default=5, ge=1, le=50)
+    mode: SearchMode = Field(default="hybrid")
     category: str | None = Field(default=None)
     year_from: int | None = Field(default=None, ge=1990, le=2100)
 
@@ -54,6 +59,7 @@ class SearchResponse(BaseModel):
     """Response payload for POST /search."""
 
     query: str
+    mode: SearchMode
     total_results: int
     latency_ms: float
     results: list[PaperResult]

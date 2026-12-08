@@ -1,22 +1,31 @@
-"""FastAPI backend for semantic search over indexed arXiv papers."""
+"""FastAPI backend for BM25, vector, and hybrid (RRF) search over arXiv papers."""
 
 import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
 
+from app.bm25 import BM25Index, reciprocal_rank_fusion
 from app.config import settings
 from app.embeddings import embed_query, get_embedding_model
 from app.schemas import HealthResponse, PaperResult, SearchRequest, SearchResponse
 from app.vector_store import get_collection_count, get_qdrant_client, search_papers
 
+HYBRID_CANDIDATE_POOL = 50
+RRF_K = 60
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Open Qdrant once on startup, warm up the embedding model, and close cleanly on exit."""
+    """Initialize Qdrant, embedding model, and BM25 index on startup; close Qdrant on exit."""
     client = get_qdrant_client()
     app.state.qdrant_client = client
     get_embedding_model()
+    app.state.bm25_index = (
+        BM25Index.from_jsonl(settings.papers_file)
+        if settings.papers_file.exists()
+        else None
+    )
     try:
         yield
     finally:
@@ -25,7 +34,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
@@ -44,32 +53,79 @@ def health_check(request: Request) -> HealthResponse:
 
 
 @app.post("/search", response_model=SearchResponse)
-def semantic_search(payload: SearchRequest, request: Request) -> SearchResponse:
-    """Embed the user's query and return top-k semantically similar papers."""
+def search(payload: SearchRequest, request: Request) -> SearchResponse:
+    """Search papers using bm25, vector, or hybrid (RRF) retrieval."""
     client = request.app.state.qdrant_client
-    if get_collection_count(client, settings.qdrant_collection) == 0:
+    bm25_index: BM25Index | None = request.app.state.bm25_index
+
+    if payload.mode in ("vector", "hybrid"):
+        if get_collection_count(client, settings.qdrant_collection) == 0:
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    f"Collection '{settings.qdrant_collection}' is empty or missing. "
+                    "Stop FastAPI and run `python scripts/index_papers.py` first."
+                ),
+            )
+
+    if payload.mode in ("bm25", "hybrid") and bm25_index is None:
         raise HTTPException(
             status_code=503,
             detail=(
-                f"Collection '{settings.qdrant_collection}' is empty or missing. "
-                "Stop FastAPI and run `python scripts/index_papers.py` first."
+                f"Dataset file '{settings.papers_file}' is missing. "
+                "Run `python scripts/fetch_papers.py` first."
             ),
         )
 
     start_time = time.perf_counter()
-    query_vector = embed_query(payload.query)
-    hits = search_papers(
-        client=client,
-        collection_name=settings.qdrant_collection,
-        query_vector=query_vector,
-        limit=payload.top_k,
-        category=payload.category,
-        year_from=payload.year_from,
-    )
+
+    if payload.mode == "bm25":
+        assert bm25_index is not None
+        hits = bm25_index.search(
+            query=payload.query,
+            limit=payload.top_k,
+            category=payload.category,
+            year_from=payload.year_from,
+        )
+    elif payload.mode == "vector":
+        query_vector = embed_query(payload.query)
+        hits = search_papers(
+            client=client,
+            collection_name=settings.qdrant_collection,
+            query_vector=query_vector,
+            limit=payload.top_k,
+            category=payload.category,
+            year_from=payload.year_from,
+        )
+    else:
+        assert bm25_index is not None
+        bm25_candidates = bm25_index.search(
+            query=payload.query,
+            limit=HYBRID_CANDIDATE_POOL,
+            category=payload.category,
+            year_from=payload.year_from,
+        )
+        query_vector = embed_query(payload.query)
+        vector_candidates = search_papers(
+            client=client,
+            collection_name=settings.qdrant_collection,
+            query_vector=query_vector,
+            limit=HYBRID_CANDIDATE_POOL,
+            category=payload.category,
+            year_from=payload.year_from,
+        )
+        hits = reciprocal_rank_fusion(
+            bm25_candidates,
+            vector_candidates,
+            k=RRF_K,
+            limit=payload.top_k,
+        )
+
     latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
 
     return SearchResponse(
         query=payload.query,
+        mode=payload.mode,
         total_results=len(hits),
         latency_ms=latency_ms,
         results=[PaperResult(**hit) for hit in hits],
