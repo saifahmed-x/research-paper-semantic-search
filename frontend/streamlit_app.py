@@ -10,12 +10,14 @@ load_dotenv()
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
 
 MODE_LABELS = {
+    "reranked": "Reranked (Hybrid + Cross-Encoder)",
     "hybrid": "Hybrid (BM25 + Vector RRF)",
     "vector": "Vector (Semantic)",
     "bm25": "BM25 (Keyword)",
 }
 
 SCORE_LABELS = {
+    "reranked": ("Cross-Encoder Score", 3),
     "hybrid": ("RRF Score", 4),
     "vector": ("Cosine Similarity", 3),
     "bm25": ("BM25 Score", 2),
@@ -88,7 +90,7 @@ with st.sidebar:
     st.header("Search Settings")
     mode = st.radio(
         "Search mode",
-        options=["hybrid", "vector", "bm25"],
+        options=["reranked", "hybrid", "vector", "bm25"],
         format_func=lambda m: MODE_LABELS[m],
     )
     top_k = st.slider("Number of results (top-k)", min_value=1, max_value=20, value=5)

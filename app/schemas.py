@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-SearchMode = Literal["bm25", "vector", "hybrid"]
+SearchMode = Literal["bm25", "vector", "hybrid", "reranked"]
 
 
 class HealthResponse(BaseModel):

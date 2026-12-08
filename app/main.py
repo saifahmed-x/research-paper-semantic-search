@@ -1,4 +1,4 @@
-"""FastAPI backend for BM25, vector, and hybrid (RRF) search over arXiv papers."""
+"""FastAPI backend for BM25, vector, hybrid (RRF), and cross-encoder reranked search."""
 
 import time
 from contextlib import asynccontextmanager
@@ -8,19 +8,22 @@ from fastapi import FastAPI, HTTPException, Request
 from app.bm25 import BM25Index, reciprocal_rank_fusion
 from app.config import settings
 from app.embeddings import embed_query, get_embedding_model
+from app.reranker import get_reranker_model, rerank_papers
 from app.schemas import HealthResponse, PaperResult, SearchRequest, SearchResponse
 from app.vector_store import get_collection_count, get_qdrant_client, search_papers
 
 HYBRID_CANDIDATE_POOL = 50
+RERANK_CANDIDATE_POOL = 30
 RRF_K = 60
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialize Qdrant, embedding model, and BM25 index on startup; close Qdrant on exit."""
+    """Initialize Qdrant, embedding/reranker models, and BM25 index once on startup."""
     client = get_qdrant_client()
     app.state.qdrant_client = client
     get_embedding_model()
+    get_reranker_model()
     app.state.bm25_index = (
         BM25Index.from_jsonl(settings.papers_file)
         if settings.papers_file.exists()
@@ -34,9 +37,41 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.2.0",
+    version="0.3.0",
     lifespan=lifespan,
 )
+
+
+def _run_hybrid_search(
+    client,
+    bm25_index: BM25Index,
+    query: str,
+    limit: int,
+    category: str | None,
+    year_from: int | None,
+) -> list[dict]:
+    """Fetch top 50 BM25 and top 50 vector candidates and merge via RRF."""
+    bm25_candidates = bm25_index.search(
+        query=query,
+        limit=HYBRID_CANDIDATE_POOL,
+        category=category,
+        year_from=year_from,
+    )
+    query_vector = embed_query(query)
+    vector_candidates = search_papers(
+        client=client,
+        collection_name=settings.qdrant_collection,
+        query_vector=query_vector,
+        limit=HYBRID_CANDIDATE_POOL,
+        category=category,
+        year_from=year_from,
+    )
+    return reciprocal_rank_fusion(
+        bm25_candidates,
+        vector_candidates,
+        k=RRF_K,
+        limit=limit,
+    )
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -54,11 +89,11 @@ def health_check(request: Request) -> HealthResponse:
 
 @app.post("/search", response_model=SearchResponse)
 def search(payload: SearchRequest, request: Request) -> SearchResponse:
-    """Search papers using bm25, vector, or hybrid (RRF) retrieval."""
+    """Search papers using bm25, vector, hybrid (RRF), or reranked retrieval."""
     client = request.app.state.qdrant_client
     bm25_index: BM25Index | None = request.app.state.bm25_index
 
-    if payload.mode in ("vector", "hybrid"):
+    if payload.mode in ("vector", "hybrid", "reranked"):
         if get_collection_count(client, settings.qdrant_collection) == 0:
             raise HTTPException(
                 status_code=503,
@@ -68,7 +103,7 @@ def search(payload: SearchRequest, request: Request) -> SearchResponse:
                 ),
             )
 
-    if payload.mode in ("bm25", "hybrid") and bm25_index is None:
+    if payload.mode in ("bm25", "hybrid", "reranked") and bm25_index is None:
         raise HTTPException(
             status_code=503,
             detail=(
@@ -97,28 +132,30 @@ def search(payload: SearchRequest, request: Request) -> SearchResponse:
             category=payload.category,
             year_from=payload.year_from,
         )
+    elif payload.mode == "hybrid":
+        assert bm25_index is not None
+        hits = _run_hybrid_search(
+            client=client,
+            bm25_index=bm25_index,
+            query=payload.query,
+            limit=payload.top_k,
+            category=payload.category,
+            year_from=payload.year_from,
+        )
     else:
         assert bm25_index is not None
-        bm25_candidates = bm25_index.search(
-            query=payload.query,
-            limit=HYBRID_CANDIDATE_POOL,
-            category=payload.category,
-            year_from=payload.year_from,
-        )
-        query_vector = embed_query(payload.query)
-        vector_candidates = search_papers(
+        hybrid_candidates = _run_hybrid_search(
             client=client,
-            collection_name=settings.qdrant_collection,
-            query_vector=query_vector,
-            limit=HYBRID_CANDIDATE_POOL,
+            bm25_index=bm25_index,
+            query=payload.query,
+            limit=RERANK_CANDIDATE_POOL,
             category=payload.category,
             year_from=payload.year_from,
         )
-        hits = reciprocal_rank_fusion(
-            bm25_candidates,
-            vector_candidates,
-            k=RRF_K,
-            limit=payload.top_k,
+        hits = rerank_papers(
+            query=payload.query,
+            candidates=hybrid_candidates,
+            top_k=payload.top_k,
         )
 
     latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
