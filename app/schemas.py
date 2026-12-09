@@ -63,3 +63,36 @@ class SearchResponse(BaseModel):
     total_results: int
     latency_ms: float
     results: list[PaperResult]
+
+
+class AskRequest(BaseModel):
+    """Input payload for POST /ask."""
+
+    question: str = Field(..., min_length=1, max_length=500)
+    category: str | None = Field(default=None)
+    year_from: int | None = Field(default=None, ge=1990, le=2100)
+
+    @field_validator("question")
+    @classmethod
+    def validate_question(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("question must not be blank")
+        return cleaned
+
+    @field_validator("category")
+    @classmethod
+    def clean_ask_category(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+
+class AskResponse(BaseModel):
+    """Response payload for POST /ask."""
+
+    question: str
+    answer: str
+    latency_ms: float
+    sources: list[PaperResult]

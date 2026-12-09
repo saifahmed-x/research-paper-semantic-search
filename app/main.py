@@ -8,8 +8,16 @@ from fastapi import FastAPI, HTTPException, Request
 from app.bm25 import BM25Index, reciprocal_rank_fusion
 from app.config import settings
 from app.embeddings import embed_query, get_embedding_model
+from app.rag import RAGError, answer_question
 from app.reranker import get_reranker_model, rerank_papers
-from app.schemas import HealthResponse, PaperResult, SearchRequest, SearchResponse
+from app.schemas import (
+    AskRequest,
+    AskResponse,
+    HealthResponse,
+    PaperResult,
+    SearchRequest,
+    SearchResponse,
+)
 from app.vector_store import get_collection_count, get_qdrant_client, search_papers
 
 HYBRID_CANDIDATE_POOL = 50
@@ -166,4 +174,50 @@ def search(payload: SearchRequest, request: Request) -> SearchResponse:
         total_results=len(hits),
         latency_ms=latency_ms,
         results=[PaperResult(**hit) for hit in hits],
+    )
+
+
+@app.post("/ask", response_model=AskResponse)
+def ask(payload: AskRequest, request: Request) -> AskResponse:
+    """Retrieve top 5 hybrid papers and answer the question using Gemini."""
+    client = request.app.state.qdrant_client
+    bm25_index: BM25Index | None = request.app.state.bm25_index
+
+    if get_collection_count(client, settings.qdrant_collection) == 0:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"Collection '{settings.qdrant_collection}' is empty or missing. "
+                "Stop FastAPI and run `python scripts/index_papers.py` first."
+            ),
+        )
+    if bm25_index is None:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"Dataset file '{settings.papers_file}' is missing. "
+                "Run `python scripts/fetch_papers.py` first."
+            ),
+        )
+
+    start_time = time.perf_counter()
+    sources = _run_hybrid_search(
+        client=client,
+        bm25_index=bm25_index,
+        query=payload.question,
+        limit=5,
+        category=payload.category,
+        year_from=payload.year_from,
+    )
+    try:
+        answer = answer_question(payload.question, sources)
+    except RAGError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+    latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
+    return AskResponse(
+        question=payload.question,
+        answer=answer,
+        latency_ms=latency_ms,
+        sources=[PaperResult(**src) for src in sources],
     )
