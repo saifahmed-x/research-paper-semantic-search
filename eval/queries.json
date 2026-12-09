@@ -1,0 +1,22 @@
+[
+  {"id": "q01", "query": "retrieval augmented generation hallucination mitigation"},
+  {"id": "q02", "query": "LoRA low-rank adaptation fine-tuning efficiency"},
+  {"id": "q03", "query": "chain of thought reasoning in large language models"},
+  {"id": "q04", "query": "direct preference optimization alignment RLHF"},
+  {"id": "q05", "query": "prompt injection jailbreak defense LLM safety"},
+  {"id": "q06", "query": "LLM as a judge automatic evaluation reliability"},
+  {"id": "q07", "query": "long context window KV cache compression"},
+  {"id": "q08", "query": "multilingual low-resource machine translation"},
+  {"id": "q09", "query": "tool use function calling autonomous language agents"},
+  {"id": "q10", "query": "speculative decoding inference speedup"},
+  {"id": "q11", "query": "mechanistic interpretability sparse autoencoders"},
+  {"id": "q12", "query": "quantization weight compression for language models"},
+  {"id": "q13", "query": "synthetic data generation pretraining self-improvement"},
+  {"id": "q14", "query": "named entity recognition relation extraction LLMs"},
+  {"id": "q15", "query": "structured JSON output constrained decoding"},
+  {"id": "q16", "query": "bias fairness toxicity debiasing in NLP"},
+  {"id": "q17", "query": "code generation repository-level software engineering"},
+  {"id": "q18", "query": "multimodal vision language model grounding"},
+  {"id": "q19", "query": "abstractive summarization faithfulness factuality"},
+  {"id": "q20", "query": "benchmark contamination data leakage evaluation"}
+]
