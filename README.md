@@ -33,7 +33,7 @@ Python, FastAPI, Qdrant (local mode), Sentence Transformers (`all-MiniLM-L6-v2`)
 **Limitations:**
 - Only 20 queries, so small differences are noise.
 - The judged pool is the top 5 of these four methods, so it favours them, and Recall@5 is relative to that pool.
-- Relevance labels were generated with an LLM (Claude) and spot-checked manually on [N] pairs.
+- Relevance labels were generated with an LLM (Claude); a manual spot-check is pending.
 - Latency was measured in-process on a laptop CPU with warm models.
 - The embedding model truncates long abstracts (about 256 tokens).
 
