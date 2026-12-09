@@ -36,6 +36,7 @@ Python, FastAPI, Qdrant (local mode), Sentence Transformers (`all-MiniLM-L6-v2`)
 - Relevance labels were generated with an LLM (Claude); a manual spot-check is pending.
 - Latency was measured in-process on a laptop CPU with warm models.
 - The embedding model truncates long abstracts (about 256 tokens).
+- - Q&A over indexed abstracts with paper-level citations (Gemini); refuses when the papers don't answer
 
 ## Setup
 ```bash
