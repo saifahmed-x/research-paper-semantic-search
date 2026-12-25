@@ -1,13 +1,22 @@
-"""Streamlit frontend for the Research Paper Semantic Search Platform."""
+"""Streamlit frontend for ResearchSearch AI (Overview, Search, Method Showdown, Q&A)."""
 
+import json
 import os
+import re
+from collections import Counter
+from pathlib import Path
 
+import pandas as pd
+import plotly.graph_objects as go
 import requests
 import streamlit as st
 from dotenv import load_dotenv
 
 load_dotenv()
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+ROOT = Path(__file__).resolve().parent.parent
+RESULTS_PATH = ROOT / "eval" / "results.md"
+PAPERS_PATH = ROOT / "data" / "papers.jsonl"
 
 MODE_LABELS = {
     "reranked": "Reranked (Hybrid + Cross-Encoder)",
@@ -23,13 +32,40 @@ SCORE_LABELS = {
     "bm25": ("BM25 Score", 2),
 }
 
-st.set_page_config(
-    page_title="Research Paper Semantic Search",
-    page_icon="📚",
-    layout="wide",
-)
+METHOD_ORDER = ["bm25", "vector", "hybrid", "reranked"]
+METHOD_NAMES = {"bm25": "BM25", "vector": "Vector", "hybrid": "Hybrid", "reranked": "Reranked"}
+ACCENT = "#38BDF8"
+ACCENT_2 = "#818CF8"
+SUCCESS = "#22C55E"
+
+ARCHITECTURE_DOT = """
+digraph G {
+  rankdir=LR;
+  bgcolor="transparent";
+  node [shape=box, style="rounded,filled", fillcolor="#1E293B", fontcolor="#F8FAFC",
+        color="#38BDF8", fontname="Helvetica"];
+  edge [color="#818CF8", fontcolor="#F8FAFC", fontname="Helvetica"];
+  UI [label="Streamlit UI"];
+  API [label="FastAPI backend"];
+  BM25 [label="BM25 keyword search"];
+  QD [label="Qdrant vector search"];
+  RRF [label="RRF hybrid fusion"];
+  CE [label="Cross-encoder rerank"];
+  GEM [label="Gemini grounded Q&A"];
+  UI -> API;
+  API -> BM25;
+  API -> QD;
+  BM25 -> RRF [label="top 50"];
+  QD -> RRF [label="top 50"];
+  RRF -> CE [label="top 30"];
+  RRF -> GEM [label="top 5 abstracts"];
+}
+"""
+
+st.set_page_config(page_title="ResearchSearch AI", page_icon="📚", layout="wide")
 
 
+# ---------- API helpers ----------
 def fetch_health() -> tuple[dict | None, str | None]:
     """Query the FastAPI /health endpoint."""
     try:
@@ -40,13 +76,7 @@ def fetch_health() -> tuple[dict | None, str | None]:
         return None, str(exc)
 
 
-def run_search(
-    query: str,
-    top_k: int,
-    mode: str,
-    category: str | None,
-    year_from: int | None,
-) -> dict:
+def run_search(query: str, top_k: int, mode: str, category: str | None, year_from: int | None) -> dict:
     """Send a search request to FastAPI POST /search."""
     payload = {
         "query": query,
@@ -60,18 +90,10 @@ def run_search(
     return response.json()
 
 
-def run_ask(
-    question: str,
-    category: str | None,
-    year_from: int | None,
-) -> dict:
+def run_ask(question: str, category: str | None, year_from: int | None) -> dict:
     """Send a RAG Q&A request to FastAPI POST /ask."""
-    payload = {
-        "question": question,
-        "category": category or None,
-        "year_from": year_from,
-    }
-    response = requests.post(f"{API_BASE_URL}/ask", json=payload, timeout=45)
+    payload = {"question": question, "category": category or None, "year_from": year_from}
+    response = requests.post(f"{API_BASE_URL}/ask", json=payload, timeout=90)
     response.raise_for_status()
     return response.json()
 
@@ -85,12 +107,79 @@ def format_authors(authors: list[str], max_authors: int = 5) -> str:
     return f"{', '.join(authors[:max_authors])}, et al."
 
 
-st.title("Research Paper Semantic Search")
-st.caption("Keyword (BM25), semantic (vector), and hybrid (RRF) search over arXiv cs.CL papers.")
+# ---------- Data loaders (real files, no mock data) ----------
+@st.cache_data
+def load_benchmark() -> tuple[list[dict], int | None]:
+    """Read the benchmark table and query count from eval/results.md."""
+    rows: list[dict] = []
+    n_queries = None
+    try:
+        text = RESULTS_PATH.read_text(encoding="utf-8")
+    except OSError:
+        return rows, n_queries
+    match = re.search(r"Queries evaluated:\s*(\d+)", text)
+    if match:
+        n_queries = int(match.group(1))
+    for line in text.splitlines():
+        parts = [p.strip() for p in line.strip().strip("|").split("|")]
+        if len(parts) == 6 and parts[0] in METHOD_ORDER:
+            try:
+                rows.append(
+                    {
+                        "method": parts[0],
+                        "recall": float(parts[1]),
+                        "mrr": float(parts[2]),
+                        "ndcg": float(parts[3]),
+                        "median_ms": float(parts[4]),
+                        "p95_ms": float(parts[5]),
+                    }
+                )
+            except ValueError:
+                continue
+    rows.sort(key=lambda r: METHOD_ORDER.index(r["method"]))
+    return rows, n_queries
 
+
+@st.cache_data
+def load_year_counts() -> dict[str, int]:
+    """Count papers per publication year from data/papers.jsonl (if present)."""
+    counts: Counter = Counter()
+    try:
+        with PAPERS_PATH.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    paper = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                raw = paper.get("date") or paper.get("published") or paper.get("published_date") or ""
+                year = str(raw)[:4]
+                if year.isdigit():
+                    counts[year] += 1
+    except OSError:
+        return {}
+    return dict(sorted(counts.items()))
+
+
+def style_fig(fig: go.Figure, height: int = 340) -> go.Figure:
+    """Apply the shared dark chart style."""
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        height=height,
+        margin=dict(l=10, r=10, t=50, b=40),
+        legend=dict(orientation="h", y=-0.15, x=0),
+    )
+    return fig
+
+
+# ---------- Sidebar ----------
+health, health_err = fetch_health()
 with st.sidebar:
     st.header("Backend Status")
-    health, health_err = fetch_health()
     if health:
         st.success("FastAPI connected")
         st.metric("Indexed Papers", health["indexed_papers"])
@@ -106,7 +195,7 @@ with st.sidebar:
     st.header("Search Settings")
     mode = st.radio(
         "Search mode",
-        options=["reranked", "hybrid", "vector", "bm25"],
+        options=["hybrid", "reranked", "vector", "bm25"],
         format_func=lambda m: MODE_LABELS[m],
     )
     top_k = st.slider("Number of results (top-k)", min_value=1, max_value=20, value=5)
@@ -122,8 +211,110 @@ with st.sidebar:
         else None
     )
 
-search_tab, qa_tab = st.tabs(["Search", "Q&A (RAG)"])
+# ---------- Header ----------
+head_left, head_right = st.columns([4, 1])
+with head_left:
+    st.title("ResearchSearch AI")
+    st.caption(
+        "Hybrid semantic search and cited Q&A over 2,000 arXiv cs.CL papers. "
+        "BM25 + embeddings + cross-encoder reranking."
+    )
+with head_right:
+    st.write("")
+    if health:
+        st.success("Backend online")
+    else:
+        st.error("Backend offline")
 
+overview_tab, search_tab, showdown_tab, qa_tab = st.tabs(
+    ["Overview", "Search Engine", "Method Showdown", "Q&A (RAG)"]
+)
+
+# ---------- Tab 1: Overview ----------
+with overview_tab:
+    bench, n_queries = load_benchmark()
+    best = max(bench, key=lambda r: r["ndcg"]) if bench else None
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Indexed papers", f"{health['indexed_papers']:,}" if health else "n/a")
+    k2.metric("Retrieval methods", len(METHOD_ORDER))
+    k3.metric("Best nDCG@5", f"{best['ndcg']:.4f}" if best else "n/a",
+              help=f"Method: {METHOD_NAMES[best['method']]}" if best else None)
+    k4.metric("Evaluation queries", n_queries if n_queries else "n/a")
+
+    if not bench:
+        st.warning("eval/results.md was not found or could not be read, so benchmark charts are hidden.")
+    else:
+        c1, c2 = st.columns(2)
+        with c1:
+            fig = go.Figure()
+            for key, label, color in [
+                ("recall", "Recall@5", ACCENT),
+                ("mrr", "MRR@5", ACCENT_2),
+                ("ndcg", "nDCG@5", SUCCESS),
+            ]:
+                fig.add_bar(
+                    x=[METHOD_NAMES[r["method"]] for r in bench],
+                    y=[r[key] for r in bench],
+                    name=label,
+                    marker_color=color,
+                )
+            fig.update_layout(barmode="group", title="Retrieval quality by method")
+            fig.update_yaxes(range=[0, 1])
+            st.plotly_chart(style_fig(fig))
+        with c2:
+            fig = go.Figure()
+            fig.add_trace(
+                go.Scatter(
+                    x=[r["median_ms"] for r in bench],
+                    y=[r["ndcg"] for r in bench],
+                    mode="markers+text",
+                    text=[METHOD_NAMES[r["method"]] for r in bench],
+                    textposition="top center",
+                    marker=dict(size=16, color=ACCENT),
+                    hovertemplate="%{text}<br>median latency %{x} ms<br>nDCG@5 %{y}<extra></extra>",
+                )
+            )
+            fig.update_layout(title="Quality vs latency trade-off")
+            fig.update_xaxes(
+                type="log",
+                title="Median latency (ms, log scale)",
+                tickvals=[1, 10, 100],
+                ticktext=["1", "10", "100"],
+            )
+            fig.update_yaxes(title="nDCG@5", range=[0.6, 0.9])
+            st.plotly_chart(style_fig(fig))
+
+    years = load_year_counts()
+    if years:
+        fig = go.Figure(go.Bar(x=list(years.keys()), y=list(years.values()), marker_color=ACCENT_2))
+        fig.update_layout(title="Papers by publication year")
+        st.plotly_chart(style_fig(fig, height=280))
+    else:
+        st.info("Year chart hidden: data/papers.jsonl was not found or has no readable dates.")
+
+    with st.expander("System architecture"):
+        st.graphviz_chart(ARCHITECTURE_DOT)
+        st.caption("Q&A uses the top 5 hybrid-retrieved abstracts and answers only from them.")
+
+    st.subheader("Key findings")
+    if bench:
+        by = {r["method"]: r for r in bench}
+        slow = by["reranked"]["median_ms"] / by["hybrid"]["median_ms"] if "reranked" in by and "hybrid" in by else None
+        st.markdown(
+            f"- Hybrid had the highest observed nDCG@5 ({by['hybrid']['ndcg']:.4f}), "
+            f"above vector-only ({by['vector']['ndcg']:.4f}).\n"
+            f"- Reranked had the highest MRR@5 ({by['reranked']['mrr']:.4f}).\n"
+            + (f"- Reranking was about {slow:.0f}x slower than hybrid "
+               f"({by['reranked']['median_ms']:.1f} ms vs {by['hybrid']['median_ms']:.1f} ms median).\n" if slow else "")
+            + "- Hybrid is the default because of this observed quality and latency trade-off."
+        )
+        st.caption(
+            "Limits: 20 queries, LLM-assisted relevance labels (not manually verified), "
+            "latency measured with models already loaded, local execution."
+        )
+
+# ---------- Tab 2: Search ----------
 with search_tab:
     with st.form("search_form"):
         query = st.text_input(
@@ -153,11 +344,11 @@ with search_tab:
                 else:
                     active_mode = data.get("mode", mode)
                     score_label, decimals = SCORE_LABELS.get(active_mode, ("Score", 4))
-
                     st.info(
                         f"Mode: **{MODE_LABELS.get(active_mode, active_mode)}** | "
-                        f"Found **{data['total_results']}** results in **{data['latency_ms']} ms**."
+                        f"**{data['total_results']}** results in **{data['latency_ms']} ms** (this search)."
                     )
+                    st.caption("Scores come from different methods and are not comparable across modes.")
                     if not data["results"]:
                         st.warning("No matching papers found. Try broadening your filters.")
                     for rank, paper in enumerate(data["results"], start=1):
@@ -167,22 +358,136 @@ with search_tab:
                                 st.markdown(f"### {rank}. [{paper['title']}]({paper['url']})")
                             with col_score:
                                 st.metric(score_label, f"{paper['score']:.{decimals}f}")
-
-                            cats = ", ".join(paper["categories"])
                             st.caption(
-                                f"**ID:** `{paper['id']}` | **Date:** {paper['date']} | "
-                                f"**Categories:** {cats}"
+                                f"**Year:** {paper['date'][:4]} | "
+                                f"**Categories:** {', '.join(paper['categories'])} | "
+                                f"**ID:** `{paper['id']}`"
                             )
                             st.write(f"**Authors:** {format_authors(paper['authors'])}")
-                            with st.expander("Read abstract"):
-                                st.write(paper["abstract"])
+                            abstract = paper["abstract"]
+                            preview = abstract if len(abstract) <= 300 else abstract[:300].rstrip() + "..."
+                            st.write(preview)
+                            with st.expander("Read full abstract"):
+                                st.write(abstract)
+                            st.markdown(f"[Open on arXiv]({paper['url']})")
 
+# ---------- Tab 3: Method Showdown ----------
+def overlap_tag(n: int, total: int) -> str:
+    """Colored label saying how many methods returned a paper."""
+    if total > 1 and n == total:
+        return f":green[**In all {total} methods**]"
+    if n >= 2:
+        return f":blue[**In {n} methods**]"
+    return ":gray[Only this method]"
+
+
+with showdown_tab:
+    st.caption(
+        "Run one query through all four methods and compare their top 5 results. "
+        "The category and year filters in the sidebar apply."
+    )
+    with st.form("showdown_form"):
+        sd_query = st.text_input(
+            "Query",
+            placeholder="e.g., reducing hallucination in large language models",
+            key="sd_query",
+        )
+        sd_submitted = st.form_submit_button("Run all four methods", type="primary")
+
+    if sd_submitted:
+        if not sd_query.strip():
+            st.warning("Please enter a query.")
+        else:
+            outcome: dict[str, dict] = {}
+            with st.spinner("Running BM25, vector, hybrid and reranked..."):
+                for m in METHOD_ORDER:
+                    try:
+                        outcome[m] = run_search(
+                            query=sd_query.strip(),
+                            top_k=5,
+                            mode=m,
+                            category=category_input.strip() or None,
+                            year_from=int(year_from) if year_from is not None else None,
+                        )
+                    except requests.RequestException as exc:
+                        outcome[m] = {"error": str(exc)}
+            st.session_state["showdown"] = {"query": sd_query.strip(), "outcome": outcome}
+
+    saved = st.session_state.get("showdown")
+    if saved:
+        outcome = saved["outcome"]
+        ok_methods = [m for m in METHOD_ORDER if "error" not in outcome[m]]
+        st.markdown(f"**Query:** {saved['query']}")
+
+        if not ok_methods:
+            st.error("All four searches failed. Check that FastAPI is running.")
+        else:
+            ids_by_method = {m: [p["id"] for p in outcome[m]["results"]] for m in ok_methods}
+            counts = Counter(pid for ids in ids_by_method.values() for pid in ids)
+            total = len(ok_methods)
+
+            s1, s2, s3 = st.columns(3)
+            s1.metric("Unique papers shown", len(counts))
+            s2.metric(f"Found by all {total} methods", sum(1 for c in counts.values() if c == total))
+            s3.metric("Found by 2 or more methods", sum(1 for c in counts.values() if c >= 2))
+
+            cols = st.columns(4)
+            for col, m in zip(cols, METHOD_ORDER):
+                with col:
+                    st.subheader(METHOD_NAMES[m])
+                    if "error" in outcome[m]:
+                        st.error(f"Failed: {outcome[m]['error']}")
+                        continue
+                    st.caption(f"{outcome[m]['latency_ms']} ms (this run)")
+                    label, decimals = SCORE_LABELS[m]
+                    if not outcome[m]["results"]:
+                        st.warning("No results.")
+                    for rank, paper in enumerate(outcome[m]["results"], start=1):
+                        with st.container(border=True):
+                            st.markdown(f"**{rank}.** [{paper['title']}]({paper['url']})")
+                            st.caption(f"{label}: {paper['score']:.{decimals}f}")
+                            st.markdown(overlap_tag(counts[paper["id"]], total))
+
+            c1, c2 = st.columns(2)
+            with c1:
+                fig = go.Figure(
+                    go.Bar(
+                        x=[METHOD_NAMES[m] for m in ok_methods],
+                        y=[outcome[m]["latency_ms"] for m in ok_methods],
+                        text=[f"{outcome[m]['latency_ms']:.1f} ms" for m in ok_methods],
+                        textposition="outside",
+                        marker_color=ACCENT,
+                    )
+                )
+                fig.update_layout(title="Latency of this run (ms, log scale)")
+                fig.update_yaxes(type="log")
+                st.plotly_chart(style_fig(fig, height=300))
+            with c2:
+                matrix = [
+                    [len(set(ids_by_method[a]) & set(ids_by_method[b])) for b in ok_methods]
+                    for a in ok_methods
+                ]
+                names = [METHOD_NAMES[m] for m in ok_methods]
+                st.markdown("**Shared papers between methods (out of 5)**")
+                st.dataframe(pd.DataFrame(matrix, index=names, columns=names))
+
+            st.caption(
+                "Scores come from different methods and are not comparable across columns. "
+                "Latency includes the HTTP call and varies between runs; the first call to a method can be slower. "
+                "Benchmark medians are on the Overview tab."
+            )
+
+# ---------- Tab 4: Q&A (unchanged behavior, clearer notes) ----------
 with qa_tab:
-    st.caption("Answers are generated strictly from the top 5 hybrid-retrieved paper abstracts.")
+    st.caption(
+        "Answers are generated only from the top 5 hybrid-retrieved paper abstracts. "
+        "Citations refer to whole abstracts, not full-text passages. "
+        "Each question is answered independently."
+    )
     with st.form("ask_form"):
         question = st.text_input(
             "Ask a research question",
-            placeholder="e.g., How does student-aware distillation improve retrieval-augmented generation?",
+            placeholder="e.g., How does sparse autoencoder gating reduce vision-language hallucination?",
         )
         ask_submitted = st.form_submit_button("Ask", type="primary")
 
