@@ -17,6 +17,8 @@ API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_PATH = ROOT / "eval" / "results.md"
 PAPERS_PATH = ROOT / "data" / "papers.jsonl"
+PER_QUERY_PATH = ROOT / "eval" / "per_query.json"
+LABELS_PATH = ROOT / "eval" / "labels.csv"
 
 MODE_LABELS = {
     "reranked": "Reranked (Hybrid + Cross-Encoder)",
@@ -163,6 +165,25 @@ def load_year_counts() -> dict[str, int]:
     return dict(sorted(counts.items()))
 
 
+@st.cache_data
+def load_per_query() -> list[dict]:
+    """Read per-query results saved by scripts/evaluate.py (if present)."""
+    try:
+        return json.loads(PER_QUERY_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+@st.cache_data
+def count_labels() -> int | None:
+    """Count labelled query-paper pairs in eval/labels.csv (if present)."""
+    try:
+        with LABELS_PATH.open("r", encoding="utf-8") as f:
+            return max(sum(1 for _ in f) - 1, 0)
+    except OSError:
+        return None
+
+
 def style_fig(fig: go.Figure, height: int = 340) -> go.Figure:
     """Apply the shared dark chart style."""
     fig.update_layout(
@@ -226,8 +247,8 @@ with head_right:
     else:
         st.error("Backend offline")
 
-overview_tab, search_tab, showdown_tab, qa_tab = st.tabs(
-    ["Overview", "Search Engine", "Method Showdown", "Q&A (RAG)"]
+overview_tab, search_tab, showdown_tab, eval_tab, qa_tab = st.tabs(
+    ["Overview", "Search Engine", "Method Showdown", "Evaluation", "Q&A (RAG)"]
 )
 
 # ---------- Tab 1: Overview ----------
@@ -477,7 +498,167 @@ with showdown_tab:
                 "Benchmark medians are on the Overview tab."
             )
 
-# ---------- Tab 4: Q&A (unchanged behavior, clearer notes) ----------
+# ---------- Tab 4: Evaluation ----------
+with eval_tab:
+    bench, n_queries = load_benchmark()
+    if not bench:
+        st.warning("eval/results.md was not found or could not be read.")
+    else:
+        by = {r["method"]: r for r in bench}
+        st.subheader("Benchmark results")
+        table = pd.DataFrame(
+            [
+                {
+                    "Method": METHOD_NAMES[r["method"]],
+                    "Recall@5": r["recall"],
+                    "MRR@5": r["mrr"],
+                    "nDCG@5": r["ndcg"],
+                    "Median latency (ms)": r["median_ms"],
+                    "p95 latency (ms)": r["p95_ms"],
+                }
+                for r in bench
+            ]
+        )
+        st.dataframe(table, hide_index=True)
+
+        with st.expander("What do these metrics mean?"):
+            st.markdown(
+                "- **Recall@5:** share of all relevant papers (label 1 or 2) that appear in the top 5.\n"
+                "- **MRR@5:** 1 divided by the rank of the first relevant paper in the top 5 "
+                "(1.0 means a relevant paper is first).\n"
+                "- **nDCG@5:** quality of the top 5 order using graded labels 0, 1 and 2; "
+                "highly relevant papers near the top score higher.\n"
+                "- **Median and p95 latency:** typical and slow-case time for one search "
+                "with the models already loaded."
+            )
+
+        e1, e2 = st.columns(2)
+        with e1:
+            fig = go.Figure()
+            for key, label, color in [
+                ("recall", "Recall@5", ACCENT),
+                ("mrr", "MRR@5", ACCENT_2),
+                ("ndcg", "nDCG@5", SUCCESS),
+            ]:
+                fig.add_bar(
+                    x=[METHOD_NAMES[r["method"]] for r in bench],
+                    y=[r[key] for r in bench],
+                    name=label,
+                    marker_color=color,
+                )
+            fig.update_layout(barmode="group", title="Quality metrics by method")
+            fig.update_yaxes(range=[0, 1])
+            st.plotly_chart(style_fig(fig))
+        with e2:
+            fig = go.Figure()
+            fig.add_bar(
+                x=[METHOD_NAMES[r["method"]] for r in bench],
+                y=[r["median_ms"] for r in bench],
+                name="Median",
+                marker_color=ACCENT,
+            )
+            fig.add_bar(
+                x=[METHOD_NAMES[r["method"]] for r in bench],
+                y=[r["p95_ms"] for r in bench],
+                name="p95",
+                marker_color=ACCENT_2,
+            )
+            fig.update_layout(barmode="group", title="Median vs p95 latency (ms, log scale)")
+            fig.update_yaxes(type="log")
+            st.plotly_chart(style_fig(fig))
+
+        fig = go.Figure(
+            go.Scatter(
+                x=[r["p95_ms"] for r in bench],
+                y=[r["ndcg"] for r in bench],
+                mode="markers+text",
+                text=[METHOD_NAMES[r["method"]] for r in bench],
+                textposition="top center",
+                marker=dict(size=16, color=SUCCESS),
+                hovertemplate="%{text}<br>p95 latency %{x} ms<br>nDCG@5 %{y}<extra></extra>",
+            )
+        )
+        fig.update_layout(title="Quality vs p95 latency")
+        fig.update_xaxes(
+            type="log", title="p95 latency (ms, log scale)",
+            tickvals=[1, 10, 100], ticktext=["1", "10", "100"],
+        )
+        fig.update_yaxes(title="nDCG@5", range=[0.6, 0.9])
+        st.plotly_chart(style_fig(fig, height=320))
+
+        st.subheader("Findings")
+        slow = by["reranked"]["median_ms"] / by["hybrid"]["median_ms"] if "reranked" in by and "hybrid" in by else None
+        fastest = min(bench, key=lambda r: r["median_ms"])
+        best_ndcg = max(bench, key=lambda r: r["ndcg"])
+        best_mrr = max(bench, key=lambda r: r["mrr"])
+        st.markdown(
+            f"- {METHOD_NAMES[best_ndcg['method']]} had the highest observed nDCG@5 ({best_ndcg['ndcg']:.4f}).\n"
+            f"- {METHOD_NAMES[best_mrr['method']]} had the highest observed MRR@5 ({best_mrr['mrr']:.4f}).\n"
+            + (f"- Reranking was about {slow:.0f}x slower than hybrid at the median.\n" if slow else "")
+            + f"- {METHOD_NAMES[fastest['method']]} was the fastest ({fastest['median_ms']:.2f} ms median).\n"
+            "- Hybrid is the default because of the observed quality and latency trade-off."
+        )
+
+    st.subheader("Per-query results")
+    per_query = load_per_query()
+    if not per_query:
+        st.info(
+            "Per-query results not found. Stop the FastAPI server, run "
+            "`python scripts/evaluate.py`, then start the server again."
+        )
+    else:
+        queries_list = list(dict.fromkeys(r["query"] for r in per_query))
+        lookup = {(r["method"], r["query"]): r for r in per_query}
+        z = [
+            [lookup.get((m, q), {}).get("ndcg") for m in METHOD_ORDER]
+            for q in queries_list
+        ]
+        short = [q if len(q) <= 55 else q[:52] + "..." for q in queries_list]
+        fig = go.Figure(
+            go.Heatmap(
+                z=z,
+                x=[METHOD_NAMES[m] for m in METHOD_ORDER],
+                y=short,
+                zmin=0,
+                zmax=1,
+                colorscale="Blues",
+                hovertemplate="%{y}<br>%{x}: nDCG@5 %{z}<extra></extra>",
+            )
+        )
+        fig.update_layout(title="nDCG@5 for each query and method")
+        fig.update_yaxes(autorange="reversed")
+        st.plotly_chart(style_fig(fig, height=max(360, 26 * len(queries_list) + 100)))
+
+        chosen = st.selectbox("Inspect one query", queries_list)
+        detail = pd.DataFrame(
+            [
+                {
+                    "Method": METHOD_NAMES[m],
+                    "Recall@5": lookup[(m, chosen)]["recall"],
+                    "MRR@5": lookup[(m, chosen)]["mrr"],
+                    "nDCG@5": lookup[(m, chosen)]["ndcg"],
+                    "Latency (ms)": lookup[(m, chosen)]["latency_ms"],
+                    "Top 5 paper IDs": ", ".join(lookup[(m, chosen)]["top_ids"]),
+                }
+                for m in METHOD_ORDER
+                if (m, chosen) in lookup
+            ]
+        )
+        st.dataframe(detail, hide_index=True)
+
+    st.subheader("Honest limitations")
+    n_labels = count_labels()
+    st.markdown(
+        f"- Only {n_queries if n_queries else 'a small number of'} evaluation queries"
+        + (f" and {n_labels} labelled query-paper pairs.\n" if n_labels else ".\n")
+        + "- Relevance labels are LLM-assisted and have not been manually verified.\n"
+        "- Judgments are pooled: only papers retrieved by the methods were labelled.\n"
+        "- Latency was measured with models already loaded, on a local machine.\n"
+        "- No statistical significance testing; differences are observed values only.\n"
+        "- No automated tests yet."
+    )
+
+# ---------- Tab 5: Q&A (unchanged behavior, clearer notes) ----------
 with qa_tab:
     st.caption(
         "Answers are generated only from the top 5 hybrid-retrieved paper abstracts. "

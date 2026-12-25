@@ -24,6 +24,7 @@ from app.vector_store import get_collection_count, get_qdrant_client, search_pap
 QUERIES_PATH = Path("eval/queries.json")
 LABELS_PATH = Path("eval/labels.csv")
 RESULTS_PATH = Path("eval/results.md")
+PER_QUERY_PATH = Path("eval/per_query.json")
 TOP_K = 5
 HYBRID_CANDIDATE_POOL = 50
 RERANK_CANDIDATE_POOL = 30
@@ -153,20 +154,37 @@ def main() -> None:
             run_method(method, queries[0], bm25_index, client)
 
         rows_md: list[str] = []
+        per_query_rows: list[dict] = []
         for method in METHODS:
             recalls, mrrs, ndcgs, latencies = [], [], [], []
             for query in queries:
                 t0 = time.perf_counter()
                 ranked_ids = run_method(method, query, bm25_index, client)
-                latencies.append((time.perf_counter() - t0) * 1000)
+                latency_ms = (time.perf_counter() - t0) * 1000
+                latencies.append(latency_ms)
 
                 rels = qrels.get(query, {})
-                if (r := recall_at_k(ranked_ids, rels, TOP_K)) is not None:
+                r = recall_at_k(ranked_ids, rels, TOP_K)
+                m = mrr_at_k(ranked_ids, rels, TOP_K)
+                n = ndcg_at_k(ranked_ids, rels, TOP_K)
+                if r is not None:
                     recalls.append(r)
-                if (m := mrr_at_k(ranked_ids, rels, TOP_K)) is not None:
+                if m is not None:
                     mrrs.append(m)
-                if (n := ndcg_at_k(ranked_ids, rels, TOP_K)) is not None:
+                if n is not None:
                     ndcgs.append(n)
+
+                per_query_rows.append(
+                    {
+                        "method": method,
+                        "query": query,
+                        "recall": None if r is None else round(r, 4),
+                        "mrr": None if m is None else round(m, 4),
+                        "ndcg": None if n is None else round(n, 4),
+                        "latency_ms": round(latency_ms, 2),
+                        "top_ids": ranked_ids[:TOP_K],
+                    }
+                )
 
             med_ms = statistics.median(latencies)
             p95_ms = float(np.percentile(latencies, 95))
@@ -196,8 +214,12 @@ def main() -> None:
 
         RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
         RESULTS_PATH.write_text(report, encoding="utf-8")
+        PER_QUERY_PATH.write_text(
+            json.dumps(per_query_rows, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
         print(report)
         print(f"[done] Saved evaluation report to {RESULTS_PATH}")
+        print(f"[done] Saved per-query results to {PER_QUERY_PATH}")
     finally:
         client.close()
 

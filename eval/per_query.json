@@ -1,0 +1,1202 @@
+[
+  {
+    "method": "bm25",
+    "query": "retrieval augmented generation hallucination mitigation",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 0.7414,
+    "latency_ms": 1.85,
+    "top_ids": [
+      "2611.30460",
+      "2612.06456",
+      "2611.29988",
+      "2611.30181",
+      "2611.34427"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "LoRA low-rank adaptation fine-tuning efficiency",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.8869,
+    "latency_ms": 2.26,
+    "top_ids": [
+      "2611.17191",
+      "2611.41224",
+      "2611.29286",
+      "2611.17072",
+      "2612.05001"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "chain of thought reasoning in large language models",
+    "recall": 0.4167,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 1.76,
+    "top_ids": [
+      "2611.37660",
+      "2611.26282",
+      "2611.27317",
+      "2611.29628",
+      "2611.37363"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "direct preference optimization alignment RLHF",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.8613,
+    "latency_ms": 1.44,
+    "top_ids": [
+      "2611.18096",
+      "2612.03912",
+      "2611.32166",
+      "2612.05670",
+      "2612.07594"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "prompt injection jailbreak defense LLM safety",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.8761,
+    "latency_ms": 1.62,
+    "top_ids": [
+      "2612.00254",
+      "2611.34188",
+      "2611.22203",
+      "2611.17115",
+      "2611.33030"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "LLM as a judge automatic evaluation reliability",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 1.25,
+    "top_ids": [
+      "2611.26077",
+      "2612.00337",
+      "2611.18067",
+      "2611.39969",
+      "2611.39795"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "long context window KV cache compression",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 1.45,
+    "top_ids": [
+      "2611.39925",
+      "2612.00550",
+      "2611.24969",
+      "2611.25433",
+      "2611.34776"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "multilingual low-resource machine translation",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.8933,
+    "latency_ms": 1.24,
+    "top_ids": [
+      "2611.22708",
+      "2611.24043",
+      "2612.08323",
+      "2611.23158",
+      "2611.35264"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "tool use function calling autonomous language agents",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.9026,
+    "latency_ms": 1.79,
+    "top_ids": [
+      "2611.26722",
+      "2611.41747",
+      "2611.41768",
+      "2611.34250",
+      "2612.10184"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "speculative decoding inference speedup",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 1.04,
+    "top_ids": [
+      "2612.01605",
+      "2611.33896",
+      "2612.10513",
+      "2611.19896",
+      "2612.04814"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "mechanistic interpretability sparse autoencoders",
+    "recall": 0.5556,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 0.97,
+    "top_ids": [
+      "2611.35253",
+      "2611.33640",
+      "2611.18514",
+      "2611.27652",
+      "2611.32685"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "quantization weight compression for language models",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.8573,
+    "latency_ms": 1.23,
+    "top_ids": [
+      "2611.35589",
+      "2612.11281",
+      "2611.40586",
+      "2611.39201",
+      "2611.27092"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "synthetic data generation pretraining self-improvement",
+    "recall": 0.2308,
+    "mrr": 0.5,
+    "ndcg": 0.2839,
+    "latency_ms": 1.46,
+    "top_ids": [
+      "2611.41249",
+      "2611.16882",
+      "2611.28686",
+      "2611.33499",
+      "2611.35333"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "named entity recognition relation extraction LLMs",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.8688,
+    "latency_ms": 1.36,
+    "top_ids": [
+      "2612.07830",
+      "2611.22219",
+      "2612.05780",
+      "2611.37057",
+      "2612.06215"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "structured JSON output constrained decoding",
+    "recall": 0.6667,
+    "mrr": 1.0,
+    "ndcg": 0.9307,
+    "latency_ms": 1.09,
+    "top_ids": [
+      "2611.28349",
+      "2611.32807",
+      "2612.10683",
+      "2611.22219",
+      "2611.30773"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "bias fairness toxicity debiasing in NLP",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.8869,
+    "latency_ms": 1.16,
+    "top_ids": [
+      "2612.10697",
+      "2611.41054",
+      "2611.21804",
+      "2611.23218",
+      "2612.06498"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "code generation repository-level software engineering",
+    "recall": 0.5556,
+    "mrr": 1.0,
+    "ndcg": 0.7699,
+    "latency_ms": 1.37,
+    "top_ids": [
+      "2612.07445",
+      "2611.35056",
+      "2612.03336",
+      "2611.39516",
+      "2611.35585"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "multimodal vision language model grounding",
+    "recall": 0.5556,
+    "mrr": 1.0,
+    "ndcg": 0.7198,
+    "latency_ms": 1.14,
+    "top_ids": [
+      "2612.06700",
+      "2612.10461",
+      "2612.08118",
+      "2612.03353",
+      "2611.16500"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "abstractive summarization faithfulness factuality",
+    "recall": 0.7143,
+    "mrr": 1.0,
+    "ndcg": 0.6671,
+    "latency_ms": 0.91,
+    "top_ids": [
+      "2612.02306",
+      "2611.35264",
+      "2612.10210",
+      "2612.11636",
+      "2611.33250"
+    ]
+  },
+  {
+    "method": "bm25",
+    "query": "benchmark contamination data leakage evaluation",
+    "recall": 0.6667,
+    "mrr": 0.3333,
+    "ndcg": 0.4674,
+    "latency_ms": 1.17,
+    "top_ids": [
+      "2611.32610",
+      "2611.32623",
+      "2611.30639",
+      "2612.00337",
+      "2611.34042"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "retrieval augmented generation hallucination mitigation",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 0.3653,
+    "latency_ms": 6.95,
+    "top_ids": [
+      "2611.25814",
+      "2611.30460",
+      "2611.26863",
+      "2612.10491",
+      "2611.28589"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "LoRA low-rank adaptation fine-tuning efficiency",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 8.01,
+    "top_ids": [
+      "2611.17191",
+      "2611.23158",
+      "2612.05001",
+      "2611.17072",
+      "2611.33972"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "chain of thought reasoning in large language models",
+    "recall": 0.4167,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 6.97,
+    "top_ids": [
+      "2611.24598",
+      "2612.07718",
+      "2612.01625",
+      "2611.26282",
+      "2611.27317"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "direct preference optimization alignment RLHF",
+    "recall": 0.2,
+    "mrr": 1.0,
+    "ndcg": 0.4758,
+    "latency_ms": 5.47,
+    "top_ids": [
+      "2612.03912",
+      "2611.21276",
+      "2611.38368",
+      "2612.11053",
+      "2611.17169"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "prompt injection jailbreak defense LLM safety",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.7198,
+    "latency_ms": 5.33,
+    "top_ids": [
+      "2612.00254",
+      "2612.05583",
+      "2611.38465",
+      "2612.02318",
+      "2611.24994"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "LLM as a judge automatic evaluation reliability",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 5.63,
+    "top_ids": [
+      "2611.39969",
+      "2611.37292",
+      "2611.26881",
+      "2611.18067",
+      "2612.10286"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "long context window KV cache compression",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.7113,
+    "latency_ms": 25.35,
+    "top_ids": [
+      "2612.00550",
+      "2611.23035",
+      "2611.39925",
+      "2611.35534",
+      "2611.24969"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "multilingual low-resource machine translation",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.6917,
+    "latency_ms": 5.52,
+    "top_ids": [
+      "2611.35264",
+      "2611.35466",
+      "2612.08323",
+      "2611.32359",
+      "2611.22708"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "tool use function calling autonomous language agents",
+    "recall": 0.3,
+    "mrr": 0.5,
+    "ndcg": 0.2512,
+    "latency_ms": 6.6,
+    "top_ids": [
+      "2611.27489",
+      "2611.34303",
+      "2612.07527",
+      "2611.41434",
+      "2612.10794"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "speculative decoding inference speedup",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 6.02,
+    "top_ids": [
+      "2611.31112",
+      "2611.30205",
+      "2612.01605",
+      "2612.03576",
+      "2611.33896"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "mechanistic interpretability sparse autoencoders",
+    "recall": 0.4444,
+    "mrr": 1.0,
+    "ndcg": 0.8539,
+    "latency_ms": 5.54,
+    "top_ids": [
+      "2611.35253",
+      "2612.07587",
+      "2611.33640",
+      "2612.06379",
+      "2611.36483"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "quantization weight compression for language models",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 5.29,
+    "top_ids": [
+      "2611.35589",
+      "2611.27092",
+      "2611.26059",
+      "2611.20384",
+      "2612.07240"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "synthetic data generation pretraining self-improvement",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 0.6131,
+    "latency_ms": 5.47,
+    "top_ids": [
+      "2611.35333",
+      "2611.21152",
+      "2611.30965",
+      "2611.20430",
+      "2611.26722"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "named entity recognition relation extraction LLMs",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.6864,
+    "latency_ms": 5.22,
+    "top_ids": [
+      "2611.18157",
+      "2611.30773",
+      "2611.33974",
+      "2612.05780",
+      "2611.36897"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "structured JSON output constrained decoding",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.7927,
+    "latency_ms": 5.21,
+    "top_ids": [
+      "2611.32807",
+      "2611.33135",
+      "2612.02368",
+      "2611.28349",
+      "2612.08309"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "bias fairness toxicity debiasing in NLP",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 5.31,
+    "top_ids": [
+      "2612.02306",
+      "2611.20044",
+      "2611.25258",
+      "2611.23218",
+      "2612.10697"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "code generation repository-level software engineering",
+    "recall": 0.4444,
+    "mrr": 1.0,
+    "ndcg": 0.6878,
+    "latency_ms": 5.52,
+    "top_ids": [
+      "2612.03336",
+      "2612.10354",
+      "2611.40508",
+      "2611.21152",
+      "2612.01824"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "multimodal vision language model grounding",
+    "recall": 0.4444,
+    "mrr": 0.5,
+    "ndcg": 0.5044,
+    "latency_ms": 5.22,
+    "top_ids": [
+      "2611.33841",
+      "2611.21183",
+      "2612.08118",
+      "2612.03353",
+      "2611.24793"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "abstractive summarization faithfulness factuality",
+    "recall": 0.4286,
+    "mrr": 1.0,
+    "ndcg": 0.4609,
+    "latency_ms": 5.33,
+    "top_ids": [
+      "2612.02306",
+      "2612.10210",
+      "2611.33668",
+      "2612.06456",
+      "2611.19509"
+    ]
+  },
+  {
+    "method": "vector",
+    "query": "benchmark contamination data leakage evaluation",
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "latency_ms": 5.49,
+    "top_ids": [
+      "2611.32864",
+      "2611.32610",
+      "2611.26975",
+      "2611.31429",
+      "2611.32623"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "retrieval augmented generation hallucination mitigation",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 0.585,
+    "latency_ms": 7.93,
+    "top_ids": [
+      "2611.30460",
+      "2611.30181",
+      "2612.07324",
+      "2611.29909",
+      "2611.34427"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "LoRA low-rank adaptation fine-tuning efficiency",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 9.21,
+    "top_ids": [
+      "2611.17191",
+      "2611.41224",
+      "2612.05001",
+      "2611.17072",
+      "2611.23158"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "chain of thought reasoning in large language models",
+    "recall": 0.4167,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 8.9,
+    "top_ids": [
+      "2611.26282",
+      "2611.27317",
+      "2611.37660",
+      "2611.24598",
+      "2611.25314"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "direct preference optimization alignment RLHF",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.6863,
+    "latency_ms": 8.05,
+    "top_ids": [
+      "2612.03912",
+      "2611.32166",
+      "2611.34831",
+      "2611.26722",
+      "2612.07594"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "prompt injection jailbreak defense LLM safety",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.8933,
+    "latency_ms": 9.39,
+    "top_ids": [
+      "2612.00254",
+      "2611.34188",
+      "2612.02318",
+      "2612.05583",
+      "2611.33030"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "LLM as a judge automatic evaluation reliability",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 9.92,
+    "top_ids": [
+      "2611.39969",
+      "2611.18067",
+      "2611.26077",
+      "2612.00337",
+      "2611.37292"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "long context window KV cache compression",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 31.4,
+    "top_ids": [
+      "2612.00550",
+      "2611.39925",
+      "2611.24969",
+      "2612.10105",
+      "2611.34776"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "multilingual low-resource machine translation",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.8328,
+    "latency_ms": 23.57,
+    "top_ids": [
+      "2611.22708",
+      "2611.35264",
+      "2612.08323",
+      "2611.23158",
+      "2611.24043"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "tool use function calling autonomous language agents",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.76,
+    "latency_ms": 28.19,
+    "top_ids": [
+      "2611.26722",
+      "2611.34250",
+      "2612.10794",
+      "2612.03206",
+      "2612.10184"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "speculative decoding inference speedup",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 11.19,
+    "top_ids": [
+      "2612.01605",
+      "2611.33896",
+      "2611.31112",
+      "2611.19896",
+      "2611.23835"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "mechanistic interpretability sparse autoencoders",
+    "recall": 0.5556,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 15.71,
+    "top_ids": [
+      "2611.35253",
+      "2611.33640",
+      "2611.18514",
+      "2611.36483",
+      "2612.07587"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "quantization weight compression for language models",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 13.38,
+    "top_ids": [
+      "2611.35589",
+      "2611.27092",
+      "2611.40586",
+      "2611.20384",
+      "2612.11281"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "synthetic data generation pretraining self-improvement",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 0.7198,
+    "latency_ms": 11.01,
+    "top_ids": [
+      "2611.35333",
+      "2611.29513",
+      "2611.30965",
+      "2611.24651",
+      "2612.04319"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "named entity recognition relation extraction LLMs",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.8869,
+    "latency_ms": 8.92,
+    "top_ids": [
+      "2612.07830",
+      "2612.05780",
+      "2611.18157",
+      "2611.33974",
+      "2611.37057"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "structured JSON output constrained decoding",
+    "recall": 0.8333,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 8.41,
+    "top_ids": [
+      "2611.32807",
+      "2611.28349",
+      "2611.33135",
+      "2612.10683",
+      "2611.36829"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "bias fairness toxicity debiasing in NLP",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.9026,
+    "latency_ms": 8.59,
+    "top_ids": [
+      "2612.10697",
+      "2612.02306",
+      "2611.23218",
+      "2611.17107",
+      "2612.06759"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "code generation repository-level software engineering",
+    "recall": 0.4444,
+    "mrr": 1.0,
+    "ndcg": 0.6584,
+    "latency_ms": 8.72,
+    "top_ids": [
+      "2612.03336",
+      "2612.07445",
+      "2612.10354",
+      "2611.35056",
+      "2611.40508"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "multimodal vision language model grounding",
+    "recall": 0.5556,
+    "mrr": 1.0,
+    "ndcg": 0.7522,
+    "latency_ms": 8.52,
+    "top_ids": [
+      "2612.08118",
+      "2612.03353",
+      "2612.06700",
+      "2611.21183",
+      "2612.10461"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "abstractive summarization faithfulness factuality",
+    "recall": 0.7143,
+    "mrr": 1.0,
+    "ndcg": 0.8107,
+    "latency_ms": 7.86,
+    "top_ids": [
+      "2612.02306",
+      "2612.10210",
+      "2611.35264",
+      "2612.11636",
+      "2611.16264"
+    ]
+  },
+  {
+    "method": "hybrid",
+    "query": "benchmark contamination data leakage evaluation",
+    "recall": 0.3333,
+    "mrr": 0.3333,
+    "ndcg": 0.3631,
+    "latency_ms": 8.68,
+    "top_ids": [
+      "2611.32610",
+      "2611.32623",
+      "2611.30639",
+      "2611.31429",
+      "2611.19752"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "retrieval augmented generation hallucination mitigation",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 0.8933,
+    "latency_ms": 229.82,
+    "top_ids": [
+      "2612.07324",
+      "2612.06456",
+      "2611.34427",
+      "2612.11526",
+      "2612.10638"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "LoRA low-rank adaptation fine-tuning efficiency",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.7443,
+    "latency_ms": 268.12,
+    "top_ids": [
+      "2611.17191",
+      "2611.29286",
+      "2611.36255",
+      "2611.41224",
+      "2611.17072"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "chain of thought reasoning in large language models",
+    "recall": 0.4167,
+    "mrr": 1.0,
+    "ndcg": 0.9026,
+    "latency_ms": 229.83,
+    "top_ids": [
+      "2611.26282",
+      "2611.24598",
+      "2611.23403",
+      "2612.04920",
+      "2611.34183"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "direct preference optimization alignment RLHF",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.8613,
+    "latency_ms": 242.15,
+    "top_ids": [
+      "2612.03912",
+      "2611.36404",
+      "2612.02814",
+      "2611.34831",
+      "2612.07594"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "prompt injection jailbreak defense LLM safety",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.7694,
+    "latency_ms": 209.72,
+    "top_ids": [
+      "2612.00254",
+      "2612.02318",
+      "2611.33030",
+      "2612.05583",
+      "2612.01116"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "LLM as a judge automatic evaluation reliability",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 221.53,
+    "top_ids": [
+      "2611.26077",
+      "2612.00337",
+      "2611.25588",
+      "2611.18067",
+      "2611.20156"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "long context window KV cache compression",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 254.61,
+    "top_ids": [
+      "2611.39925",
+      "2612.00550",
+      "2611.24969",
+      "2612.10105",
+      "2611.40486"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "multilingual low-resource machine translation",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 0.7694,
+    "latency_ms": 231.98,
+    "top_ids": [
+      "2611.24043",
+      "2611.22708",
+      "2611.23158",
+      "2611.16359",
+      "2611.35264"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "tool use function calling autonomous language agents",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.8869,
+    "latency_ms": 206.13,
+    "top_ids": [
+      "2611.26722",
+      "2611.41747",
+      "2611.34250",
+      "2611.28558",
+      "2612.10794"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "speculative decoding inference speedup",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 234.26,
+    "top_ids": [
+      "2612.01605",
+      "2612.04294",
+      "2611.25813",
+      "2611.21925",
+      "2612.05252"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "mechanistic interpretability sparse autoencoders",
+    "recall": 0.5556,
+    "mrr": 1.0,
+    "ndcg": 0.9125,
+    "latency_ms": 181.34,
+    "top_ids": [
+      "2611.35253",
+      "2612.07587",
+      "2611.33640",
+      "2612.07896",
+      "2611.16183"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "quantization weight compression for language models",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.6469,
+    "latency_ms": 242.16,
+    "top_ids": [
+      "2611.40586",
+      "2612.11281",
+      "2611.38614",
+      "2612.06673",
+      "2611.27092"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "synthetic data generation pretraining self-improvement",
+    "recall": 0.3846,
+    "mrr": 1.0,
+    "ndcg": 0.9891,
+    "latency_ms": 222.82,
+    "top_ids": [
+      "2611.35333",
+      "2611.24651",
+      "2611.36734",
+      "2611.31686",
+      "2612.04691"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "named entity recognition relation extraction LLMs",
+    "recall": 0.625,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "latency_ms": 209.61,
+    "top_ids": [
+      "2611.22219",
+      "2612.07830",
+      "2611.33974",
+      "2611.37057",
+      "2612.05780"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "structured JSON output constrained decoding",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.8684,
+    "latency_ms": 235.13,
+    "top_ids": [
+      "2611.28349",
+      "2611.32807",
+      "2611.33135",
+      "2611.26427",
+      "2611.22219"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "bias fairness toxicity debiasing in NLP",
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.7995,
+    "latency_ms": 215.92,
+    "top_ids": [
+      "2612.10697",
+      "2612.06498",
+      "2611.17107",
+      "2611.23218",
+      "2611.21804"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "code generation repository-level software engineering",
+    "recall": 0.4444,
+    "mrr": 0.5,
+    "ndcg": 0.6608,
+    "latency_ms": 236.99,
+    "top_ids": [
+      "2611.40508",
+      "2612.07307",
+      "2612.03336",
+      "2611.39516",
+      "2612.07445"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "multimodal vision language model grounding",
+    "recall": 0.5556,
+    "mrr": 1.0,
+    "ndcg": 0.8933,
+    "latency_ms": 228.03,
+    "top_ids": [
+      "2612.06700",
+      "2611.18096",
+      "2611.21183",
+      "2612.10461",
+      "2612.10298"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "abstractive summarization faithfulness factuality",
+    "recall": 0.5714,
+    "mrr": 1.0,
+    "ndcg": 0.6134,
+    "latency_ms": 201.44,
+    "top_ids": [
+      "2611.35264",
+      "2612.02306",
+      "2612.10210",
+      "2612.11636",
+      "2611.27100"
+    ]
+  },
+  {
+    "method": "reranked",
+    "query": "benchmark contamination data leakage evaluation",
+    "recall": 0.6667,
+    "mrr": 1.0,
+    "ndcg": 0.3631,
+    "latency_ms": 229.05,
+    "top_ids": [
+      "2612.00337",
+      "2611.32623",
+      "2611.34331",
+      "2611.17573",
+      "2611.32610"
+    ]
+  }
+]
